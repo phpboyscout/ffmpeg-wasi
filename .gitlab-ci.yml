@@ -124,7 +124,7 @@ validate:
   # The alpine variant ships a shell (the scratch shellcheck image sets shellcheck
   # as its entrypoint, which collides with GitLab's script runner).
   image:
-    name: koalaman/shellcheck-alpine:v0.11.0
+    name: koalaman/shellcheck-alpine:v0.12.0
     entrypoint: [""]
   interruptible: true
   rules:
