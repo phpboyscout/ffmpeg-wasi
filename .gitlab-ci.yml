@@ -292,6 +292,9 @@ size-budget:
 # (phpboyscout/infra) pins it to this project's `n*` tag pipelines.
 sign:
   stage: sign
+  # Keeps the signing identity off machines that take untagged work (cicd spec
+  # 0138). With no secure runner online the job waits, and never falls back.
+  tags: [secure]
   # go-tools v0.4.0 carries sigillum, which build/sign-release.sh calls; nothing
   # is installed at job time (cicd spec 0097 D5).
   image: registry.gitlab.com/phpboyscout/images/go-tools:v0.6.2
