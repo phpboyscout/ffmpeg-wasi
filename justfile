@@ -98,6 +98,15 @@ lint:
 @version:
     sh build/ffmpeg-version.sh
 
+# Say whether upstream has a newer FFmpeg release, and print the ticket the
+# release watch would raise. Raises nothing.
+[doc("Check upstream for a newer FFmpeg release, without raising a ticket")]
+release-watch:
+    #!/bin/sh
+    set -eu
+    built="$(sh build/ffmpeg-version.sh)"
+    go run ./tools/releasewatch -dry-run -built "$built"
+
 # Everything CI gates on, in the order CI runs it, so a green run here predicts a
 # green pipeline rather than merely suggesting one.
 #

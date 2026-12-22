@@ -285,6 +285,22 @@ size-budget:
   script:
     - sh build/check-size-budget.sh
 
+# Raises a ticket when upstream has an FFmpeg release newer than the one we build
+# (#80). It needs a schedule setting FFMPEG_RELEASE_WATCH=true, and a
+# REPORTER_TOKEN variable that can create an issue here. A failure is not allowed,
+# because silence would look the same as having found nothing.
+ffmpeg-release-watch:
+  stage: renovate
+  image: registry.gitlab.com/phpboyscout/images/go-tools:v0.6.2
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $FFMPEG_RELEASE_WATCH == "true"'
+  # Two runs at once could each find no ticket and both raise one.
+  resource_group: ffmpeg-release-watch
+  interruptible: false
+  script:
+    - built="$(sh build/ffmpeg-version.sh)"
+    - go run ./tools/releasewatch -built "$built"
+
 # Sign the release manifest. Tag-gated; uses GitLab OIDC to assume the
 # ffmpeg-wasi signer role, then `sigillum` mints the OpenPGP public key from the KMS
 # key and signs checksums.txt with a detached OpenPGP signature (afmpeg spec

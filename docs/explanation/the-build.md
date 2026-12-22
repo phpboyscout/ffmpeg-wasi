@@ -188,3 +188,17 @@ per-artifact byte ceiling, and the `size-budget` CI job (`build/check-size-budge
 artifact's size vs its budget, on merge requests as well as tags, since a size regression is worth
 catching in review, and flags an overage. It is advisory (`allow_failure`) until the ceilings are
 calibrated from real builds.
+
+## How a new FFmpeg release is noticed
+
+The engine tracks the latest FFmpeg release. The `ffmpeg-release-watch` job compares upstream's release
+tags with `build/ffmpeg-version.txt`. It runs only from a pipeline schedule that sets
+`FFMPEG_RELEASE_WATCH=true`, and that schedule decides how often. When upstream is ahead, it raises a
+`priority::high` ticket on this project. The job never changes the version itself, because an upgrade
+has to be built and tested before it can ship.
+
+It raises one ticket per version, and finds an existing one by its title, whether that ticket is open or
+closed. Development tags such as `n9.2-dev` are ignored, and so is a patch release on a branch older
+than the one being built. If it cannot reach upstream or GitLab, or has no token, the pipeline fails.
+
+`just release-watch` makes the same comparison by hand and prints the ticket without raising it.
