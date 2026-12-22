@@ -67,6 +67,7 @@
         - build/toolchain.sh
         - build/versions.lock
         - build/ffmpeg-version.txt
+        - build/ffmpeg-ref.sh
         - build/*.patch
         - build/engine.gitlab-ci.yml
 

@@ -22,7 +22,7 @@ COPY build/toolchain.sh build/deps.sh build/config.sub build/wasi-compat.h \
 RUN VARIANT="$VARIANT" PROFILE="$PROFILE" sh build/deps.sh
 COPY build/libav.sh build/enable-lists.sh build/ffmpeg-concat-ioopen.patch \
      build/ffmpeg-file-bridge.patch \
-     build/ffmpeg-version.sh build/ffmpeg-version.txt /work/build/
+     build/ffmpeg-version.sh build/ffmpeg-version.txt build/ffmpeg-ref.sh /work/build/
 RUN FFMPEG_VERSION="${FFMPEG_VERSION:-$(sh build/ffmpeg-version.sh)}" \
     VARIANT="$VARIANT" PROFILE="$PROFILE" sh build/libav.sh
 COPY build/ /work/build/

@@ -153,8 +153,8 @@ COMPONENT_FLAGS="$ENABLE $OPENH264_FLAGS $GPL_FLAGS"
 # omission from a regression. Without it the check would be permanently red on
 # every lgpl artifact, which is how a check gets switched off.
 #
-#   cropdetect — upstream sets cropdetect_filter_deps="gpl" (in both n8.1.2 and
-#   n9.0.1), while its immediate neighbours on the same --enable-filter line,
+#   cropdetect — upstream sets cropdetect_filter_deps="gpl" (in n8.1.2, n9.0.1
+#   and n9.1), while its immediate neighbours on the same --enable-filter line,
 #   blackdetect and signalstats, build fine. Nothing warns. This cost real time:
 #   it surfaced as an afmpeg test failing with "No such filter: 'cropdetect'",
 #   which reads as a product defect rather than a build-list inaccuracy.

@@ -37,7 +37,7 @@ yourself is easy.
 
 The module lands at `dist/ffmpeg-wasi-<variant>.wasm`. The upstream FFmpeg it builds comes from
 `build/ffmpeg-version.txt`; to try a different one for a one-off experiment, add
-`--build-arg FFMPEG_VERSION=n9.0.1` (any FFmpeg release tag). Changing it for real means editing
+`--build-arg FFMPEG_VERSION=n9.1.0` (any FFmpeg release tag). Changing it for real means editing
 that file, which is what CI and both Dockerfiles read.
 
 ### Build the intermediate profile
@@ -95,7 +95,7 @@ codecs/muxers/filters) confirming it links and runs:
 ```
 ffmpeg-wasi engine
 vocab_version: 11
-ffmpeg: n9.0.1
+ffmpeg: n9.1.0
 libavcodec 4070502  libavformat 4066406  libavfilter 724582
 encoders:
   libopenh264 yes

@@ -112,6 +112,6 @@ key never leaves KMS and no human can wield it; only the tagged-release CI job c
 
 ## Versioning
 
-A tag is **`<FFMPEG_VERSION>-<build-rev>`**, e.g. `n9.0.1-1`. The FFmpeg version tracks
-upstream; the build revision bumps when the toolchain or build configuration changes for the
-same upstream FFmpeg. Pin a consumer to a specific tag + the published SHA-256.
+A tag is **`<FFMPEG_VERSION>-<build-rev>`**, e.g. `n9.1.0-1`. The FFmpeg version tracks
+upstream, always written with three parts (upstream's `n9.1` is `n9.1.0`); the build revision bumps
+when the toolchain or build configuration changes for the same upstream FFmpeg. Pin a consumer to a specific tag + the published SHA-256.

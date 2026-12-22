@@ -210,6 +210,11 @@ object and `chapters` array (`start`/`end` in seconds + `title`), and on each st
 `language`, decoded `disposition` flag names, and `tags`, all additive, so an older consumer
 ignores them.
 
+Tag keys are FFmpeg's own, so an FFmpeg upgrade can rename one. Since `n9.1.0`, an ID3v2 comment's
+key carries its language, and its description if it has one: an MP3 comment marked English is
+`comment-eng` where earlier releases said `comment`, and one described as "mood" is
+`comment-mood-eng` where they said `mood`. A comment with no language set is still `comment`.
+
 ### `frames`: extract still frames
 
 ```jsonc
@@ -263,7 +268,7 @@ stdout, the machine-readable channel a consumer preflights before running jobs. 
 input, so it works before any media is mounted:
 
 ```json
-{"vocab_version":11,"ffmpeg_version":"n9.0.1"}
+{"vocab_version":11,"ffmpeg_version":"n9.1.0"}
 ```
 
 This query carries no `version` of its own, so even an engine older than the consumer answers

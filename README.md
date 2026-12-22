@@ -32,7 +32,7 @@ Every other "FFmpeg in WebAssembly" project hits the same two walls. We went und
 What comes out is a `.wasm` module and a native ELF driver built from the same engine
 source, both tracking current FFmpeg, both runnable from a Go program with no CGO.
 
-> **Status: it transcodes.** Current FFmpeg (n9.0.1) compiles to `wasm32-wasi` and runs
+> **Status: it transcodes.** Current FFmpeg (n9.1.0) compiles to `wasm32-wasi` and runs
 > under wazero, and the engine does **real in-memory transcodes**, verified end-to-end:
 > WAV → AAC, and H.264 → scaled → H.264 (libx264, GPL variant). `probe`, `process`, `frames`,
 > and `version` all work. `process` includes the full **multi-input `filter_complex`** (N

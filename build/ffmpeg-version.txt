@@ -5,10 +5,13 @@
 # drift from this one.
 #
 # A release tag's version prefix must equal this value: while this file reads
-# n9.0.1, tagging n9.0.1-1 is fine and tagging n8.1.2-13 fails the pipeline.
+# n9.1.0, tagging n9.1.0-1 is fine and tagging n9.0.1-13 fails the pipeline.
 # Bumping FFmpeg therefore means editing this line in a merge request — and that
 # merge request builds the new version, which is the evidence the tag then rests
 # on.
 #
-# One bare version, e.g. n9.0.1. Blank lines and # comments are ignored.
-n9.0.1
+# Always three parts: upstream's n9.1 is n9.1.0 here, and build/ffmpeg-ref.sh maps
+# it back for the fetch.
+#
+# One bare version, e.g. n9.1.0. Blank lines and # comments are ignored.
+n9.1.0

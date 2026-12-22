@@ -1,12 +1,12 @@
 #!/bin/sh
 # build/libav.sh — configure + build FFmpeg's libav* libraries for wasm32-wasi.
-#   FFMPEG_VERSION=n8.1.2 VARIANT=lgpl PROFILE=lean sh build/libav.sh
+#   FFMPEG_VERSION=n9.1.0 VARIANT=lgpl PROFILE=lean sh build/libav.sh
 set -eu
 HERE_LIBAV="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 # shellcheck disable=SC1091  # sourced at build time
 . "$HERE_LIBAV/toolchain.sh"
 
-: "${FFMPEG_VERSION:?set FFMPEG_VERSION, e.g. n8.1.2}"
+: "${FFMPEG_VERSION:?set FFMPEG_VERSION, e.g. n9.1.0}"
 : "${VARIANT:=lgpl}"                       # lgpl (default) | gpl
 : "${PROFILE:=lean}"                        # lean (default) | intermediate | full — spec 0022 (full is native-only)
 : "${FFMPEG_SRC:=/ffmpeg}"
@@ -15,8 +15,13 @@ HERE_LIBAV="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 # it: absent, it reports the libraries as missing rather than itself.
 require_tools git make nproc sed pkg-config "$CC"
 
-git clone https://github.com/FFmpeg/FFmpeg --depth=1 --branch "$FFMPEG_VERSION" "$FFMPEG_SRC"
+FFMPEG_REF="$(sh "$HERE_LIBAV/ffmpeg-ref.sh" "$FFMPEG_VERSION")"
+git clone https://github.com/FFmpeg/FFmpeg --depth=1 --branch "$FFMPEG_REF" "$FFMPEG_SRC"
 cd "$FFMPEG_SRC"
+
+# FFmpeg's version.sh prefers this file to git describe, which would make the
+# engine report upstream's n9.1 while the release and its provenance say n9.1.0.
+printf '%s\n' "$FFMPEG_VERSION" > FF_VERSION
 
 # Forward the concat demuxer's custom io_open into its per-segment sub-context so a
 # concat segment routes through the native IPC bridge (spec 0028), not the `file`

@@ -55,7 +55,7 @@ unprefixed name so existing consumers are unaffected:
 | `PROFILE` set to anything else | `build/enable-lists.sh` exits `2`: `unknown PROFILE '<x>'`, naming the three it accepts |
 | `VARIANT` set to anything but `lgpl`/`gpl` | `build/deps.sh` exits `2`: `deps: unknown VARIANT <x>` |
 | `FFMPEG_VERSION` naming a tag that does not exist | the `git clone --branch` in `build/libav.sh` fails |
-| `FFMPEG_VERSION` unset when running `build/libav.sh` directly | the script aborts: `set FFMPEG_VERSION, e.g. n9.0.1`. Both Dockerfiles and CI supply it from `build/ffmpeg-version.txt`, so this only bites a hand-run script |
+| `FFMPEG_VERSION` unset when running `build/libav.sh` directly | the script aborts: `set FFMPEG_VERSION, e.g. n9.1.0`. Both Dockerfiles and CI supply it from `build/ffmpeg-version.txt`, so this only bites a hand-run script |
 | a release tag whose version disagrees with `build/ffmpeg-version.txt` | the `ffmpeg-version` CI job fails in the `validate` stage, before any build runs, naming both values |
 | `build/ffmpeg-version.txt` missing or empty | `build/ffmpeg-version.sh` exits `2` |
 
@@ -73,7 +73,7 @@ path, so a typo reaching `libav.sh` alone would silently build an LGPL artifact,
 | `PREFIX` | `/opt/vendor` | all four | Where the external codec libraries install, and where `driver.sh` looks for them at link time. |
 | `WASI_SDK` | `/opt/wasi-sdk` | `toolchain.sh` (wasm only) | The wasi-sdk root; its `share/wasi-sysroot` becomes `WASI_SYSROOT`. |
 | `CC` / `CXX` | `cc` / `c++` (native), `clang` / `clang++` (wasm) | `toolchain.sh` | The compilers. Overridable on native only; the wasm path pins clang from the SDK. |
-| `FFMPEG_VERSION` | *(required; both Dockerfiles and CI resolve it via `build/ffmpeg-version.sh`)* | `libav.sh` | The upstream tag to clone. |
+| `FFMPEG_VERSION` | *(required; both Dockerfiles and CI resolve it via `build/ffmpeg-version.sh`)* | `libav.sh` | The FFmpeg version to build. `build/ffmpeg-ref.sh` turns it into the upstream tag to clone. |
 | `VARIANT` | `lgpl` | `deps.sh`, `enable-lists.sh` | The licence variant. |
 | `PROFILE` | `lean` | `deps.sh`, `enable-lists.sh` | The capability profile. |
 | `FFMPEG_SRC` | `/ffmpeg` | `libav.sh`, `driver.sh` | Where FFmpeg is cloned to and where `driver.sh` finds the built `libav*` archives. |
@@ -162,6 +162,10 @@ the tag's version prefix is checked against the file in the `validate` stage and
 fails the pipeline before any build starts. So bumping FFmpeg is a merge request against that file
 and because that merge request builds the whole matrix, the tag rests on evidence rather than on
 the first build ever attempted. See spec 0035.
+
+The file always holds three parts, because release tags do. Upstream leaves the patch number off a
+`.0` release, so FFmpeg `n9.1` is `n9.1.0` here. `build/ffmpeg-ref.sh` maps it back to upstream's tag
+for the clone, and the engine reports the three-part version, as `provenance.json` does.
 
 ## The size-budget gate
 
