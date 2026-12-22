@@ -297,7 +297,7 @@ sign:
   tags: [secure]
   # go-tools v0.4.0 carries sigillum, which build/sign-release.sh calls; nothing
   # is installed at job time (cicd spec 0097 D5).
-  image: registry.gitlab.com/phpboyscout/images/go-tools:v0.6.2
+  image: $SIGNING_IMAGE
   # Tag-only, unconditionally, and its `needs` stay mandatory (spec 0035 D5). A
   # merge request must never assume the signing role, mint a signature or publish.
   # The `optional: true` relaxation on size-budget must not spread here.
@@ -321,6 +321,8 @@ sign:
       # this `aud` before the role's trust condition.
       aud: sts.amazonaws.com
   variables:
+    # Renovate matches this name and the tag@digest form to keep the pin current.
+    SIGNING_IMAGE: "registry.gitlab.com/phpboyscout/images/go-tools:v0.6.2@sha256:f538805fb77521f61227ff2ee8852cb7f9ce6524acd42ab1cc81b38f1f1345a9"
     AWS_REGION: eu-west-2
     AWS_ROLE_ARN: arn:aws:iam::060730976733:role/ffmpeg-wasi-release-signing-v2-signer
     AWS_ROLE_SESSION_NAME: ffmpeg-wasi-release-${CI_COMMIT_TAG}
