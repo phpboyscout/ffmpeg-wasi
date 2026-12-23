@@ -1,5 +1,17 @@
 # Changelog
 
+## [n9.1.0-1](https://gitlab.com/phpboyscout/ffmpeg-wasi/-/releases/n9.1.0-1)
+
+[Compare to previous version](https://gitlab.com/phpboyscout/ffmpeg-wasi/-/compare/n9.0.1-12...n9.1.0-1)
+
+### Notes
+
+- The engine is built on FFmpeg 9.1, released as `n9.1.0`. One change shows in `probe` results: an ID3v2 comment's tag key now carries its language, so an MP3 comment marked English is `comment-eng` instead of `comment`, and one with a description, such as "mood", is `comment-mood-eng` instead of `mood`. The job-spec vocabulary is unchanged.
+
+### Features
+
+- **build**: build the engine on FFmpeg n9.1 ([6021036](https://gitlab.com/phpboyscout/ffmpeg-wasi/-/commit/60210363a17d721fe5515107833efdae8ce24a1d))
+
 ## [n9.0.1-12](https://gitlab.com/phpboyscout/ffmpeg-wasi/-/releases/n9.0.1-12)
 
 [Compare to previous version](https://gitlab.com/phpboyscout/ffmpeg-wasi/-/compare/n9.0.1-11...n9.0.1-12)
