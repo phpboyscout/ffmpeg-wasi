@@ -27,6 +27,7 @@ RUN FFMPEG_VERSION="${FFMPEG_VERSION:-$(sh build/ffmpeg-version.sh)}" \
     VARIANT="$VARIANT" PROFILE="$PROFILE" sh build/libav.sh
 COPY build/ /work/build/
 COPY src/ /work/src/
+COPY LICENSE /work/
 # Artifact name: the lean profile keeps the legacy ffmpeg-wasi-<variant>.wasm
 # (the WASM-lean row of the 0022 matrix, unchanged for existing consumers);
 # other profiles carry the profile in the name.

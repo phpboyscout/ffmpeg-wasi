@@ -119,10 +119,12 @@
     - mkdir -p dist
     - OUT="dist/${NAME}.wasm" sh build/driver.sh
     - cp "dist/${NAME}.wasm" "${NAME}.wasm"
+    - cp -r dist/notices notices
     - gzip -k -9 "${NAME}.wasm"
   artifacts:
     paths:
       - "ffmpeg-wasi-*.wasm*"
+      - notices/
     expire_in: 1 week
 
 build:lgpl:
@@ -206,10 +208,12 @@ build:gpl:intermediate:
     - mkdir -p dist
     - OUT="dist/${NAME}" sh build/driver.sh
     - cp "dist/${NAME}" "${NAME}"
+    - cp -r dist/notices notices
     - gzip -k -9 "${NAME}"
   artifacts:
     paths:
       - "ffmpeg-wasi-driver-*"
+      - notices/
     expire_in: 1 week
 
 build:native:lgpl:

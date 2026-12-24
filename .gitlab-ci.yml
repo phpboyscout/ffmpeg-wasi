@@ -245,6 +245,42 @@ memcheck:
   script:
     - sh build/memcheck.sh "$CI_PROJECT_DIR"
 
+# One licence notices file for the release, from what each build job recorded
+# about the engine it linked. It runs on engine merge requests too, so a
+# build that cannot account for a library fails there and not on the tag.
+notices:
+  stage: test
+  image: alpine:3.25.1
+  extends: .engine-build-rules
+  interruptible: true
+  needs:
+    - job: build:lgpl
+      optional: true
+    - job: build:gpl
+      optional: true
+    - job: build:lgpl:intermediate
+      optional: true
+    - job: build:gpl:intermediate
+      optional: true
+    - job: build:native:lgpl
+      optional: true
+    - job: build:native:gpl
+      optional: true
+    - job: build:native:lgpl:intermediate
+      optional: true
+    - job: build:native:gpl:intermediate
+      optional: true
+    - job: build:native:lgpl:full
+      optional: true
+    - job: build:native:gpl:full
+      optional: true
+  script:
+    - sh build/notices.sh render . > THIRD_PARTY_NOTICES.txt
+  artifacts:
+    paths:
+      - THIRD_PARTY_NOTICES.txt
+    expire_in: 1 week
+
 # Size-budget gate (spec 0022): print each artifact's size vs its budget in
 # build/size-budget.txt and flag a profile that ballooned past its ceiling. Advisory
 # (allow_failure) — it reports without blocking a release, until the seeded budgets
@@ -330,6 +366,7 @@ sign:
     - build:native:gpl:intermediate
     - build:native:lgpl:full
     - build:native:gpl:full
+    - notices
     # Without these a failing suite cannot stop a release: `needs` overrides
     # stage order.
     - job: test
@@ -400,6 +437,7 @@ upload:
     - build:native:lgpl:full
     - build:native:gpl:full
     - sign
+    - notices
   variables:
     STORE: "${R2_RELEASE_ENDPOINT}/pbs-release-binaries/ffmpeg-wasi/${CI_COMMIT_TAG}"
   script:

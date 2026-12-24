@@ -104,6 +104,7 @@ release (`nX.Y.Z-N`) publishes:
 | `ffmpeg-wasi-driver-linux-amd64-full-{lgpl,gpl}` / `.gz` | the native driver, **full** profile: intermediate + AV1 (SVT-AV1) + HEVC (x265, gpl only) |
 | `checksums.txt` | SHA-256 of every artifact (incl. `provenance.json`); [verify before use](../how-to/choose-a-variant.md) |
 | `checksums.txt.sig` | a **detached OpenPGP signature** over `checksums.txt` from a release-signing key held in AWS KMS, signable only by this project's tag pipeline (GitLab OIDC). [afmpeg](https://gitlab.com/phpboyscout/afmpeg) verifies it (via `gitlab.com/phpboyscout/signing`) against a pinned key |
+| `THIRD_PARTY_NOTICES.txt` | the libraries each engine contains, with their sources and licence texts (releases after `n9.1.0-1`) |
 | `provenance.json` | the exact FFmpeg version, build tag, and commit, plus a per-variant record (file, licence, H.264 encoder, profile) |
 
 Because the signature covers `checksums.txt`, and `checksums.txt` covers every other

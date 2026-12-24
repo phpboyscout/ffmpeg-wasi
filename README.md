@@ -97,8 +97,9 @@ lists each asset's URL + SHA-256.)
 - **The released `.wasm` artifacts** carry the licence their contents demand: the **LGPL**
   variant (default libav\*) and the **GPL** variant (with libx264). Shipping both in one
   release is mere aggregation: neither affects the other, nor this MIT source.
-- Corresponding source for every release is the pinned upstream FFmpeg/x264/openh264 plus this
-  public repository, so anyone can rebuild or relink.
+- Each release carries `THIRD_PARTY_NOTICES.txt`: the libraries each engine contains, their
+  licence texts, and the upstream source and version of each. With this public repository,
+  that is the corresponding source, so anyone can rebuild or relink.
 
 FFmpeg is a trademark of its respective owners; this project builds and redistributes
 FFmpeg's libraries and is not affiliated with the FFmpeg project.
