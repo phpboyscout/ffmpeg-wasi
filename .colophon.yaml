@@ -57,6 +57,7 @@ assets:
   - ffmpeg-wasi-driver-linux-amd64-full-gpl
   - ffmpeg-wasi-driver-linux-amd64-full-gpl.gz
   - provenance.json
+  - THIRD_PARTY_NOTICES.txt
   - checksums.txt
   - checksums.txt.sig
 

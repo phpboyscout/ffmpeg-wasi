@@ -50,6 +50,13 @@ LIBASS_SHA256=da7c348deb6fa6c24507afab2dee7545ba5dd5bbf90a137bfe9e738f7df68537
 
 mkdir -p "$PREFIX"
 
+# record_source <destdir> <url> [ref] — note where a library came from, for the
+# licence notices (build/notices.sh).
+record_source() {
+  mkdir -p "$PREFIX/sources"
+  printf '%s\n' "$2${3:+ $3}" > "$PREFIX/sources/$(basename -- "$1")"
+}
+
 # git_clone <url> <ref> <destdir> — clone one pinned ref, with the same retry
 # discipline fetch_tarball has had since the release CDNs proved flaky.
 #
@@ -68,6 +75,7 @@ mkdir -p "$PREFIX"
 # leaves a directory behind, and git refuses to clone into one that is not empty,
 # so without this the retry fails for a different reason than the original.
 git_clone() {
+  record_source "$3" "$1" "$2"
   url="$1"; ref="$2"; dest="$3"
   n=0
   while [ "$n" -lt 5 ]; do
@@ -91,6 +99,7 @@ git_clone() {
 # so a compromised/altered mirror can't slip tainted source into the artifact.
 fetch_tarball() {
   dest="$1"; sha="$2"; shift 2
+  record_source "$dest" "$1"
   mkdir -p "$dest"
   for url in "$@"; do
     if curl -fsSL --retry 4 --retry-all-errors --retry-delay 3 -o /tmp/fetch.tgz "$url"; then
@@ -421,6 +430,7 @@ build_zlib() {
 build_x264() {
   # Pin to an exact commit (x264 publishes no release tags): shallow-fetch just
   # that SHA so the build is reproducible regardless of where `stable` points.
+  record_source /x264 https://code.videolan.org/videolan/x264.git "$X264_COMMIT"
   mkdir -p /x264 && cd /x264 && git init -q
   git remote add origin https://code.videolan.org/videolan/x264.git
   git fetch -q --depth=1 origin "$X264_COMMIT"
@@ -513,6 +523,7 @@ EOF
 
 # build_x264_native — libx264 (GPL) for the native driver: real asm, static, PIC.
 build_x264_native() {
+  record_source /x264 https://code.videolan.org/videolan/x264.git "$X264_COMMIT"
   mkdir -p /x264 && cd /x264 && git init -q
   git remote add origin https://code.videolan.org/videolan/x264.git
   git fetch -q --depth=1 origin "$X264_COMMIT"

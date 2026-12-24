@@ -12,6 +12,7 @@ HERE="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 : "${OUT:=/dist/ffmpeg-wasi.wasm}"
 require_tools "$CC" pkg-config
 mkdir -p "$(dirname -- "$OUT")"
+MAP="$(mktemp)"
 
 # Engine sources: the driver + operations, the I/O abstraction, and the vendored
 # JSON parser. The wasi compat shim is wasm-only (native has a real libc).
@@ -81,7 +82,7 @@ if [ "$TARGET" = native ]; then
   $CC $CFLAGS $ENGINE_WARNINGS -DAFMPEG_NATIVE -I"$FFMPEG_SRC" $ENGINE_SRC -o "$OUT" \
     $LIBAV_L -L"$PREFIX/lib" \
     -Wl,--start-group $LIBAV_l $DEP_LIBS -Wl,--end-group \
-    -lz -lm -lpthread -lstdc++
+    -lz -lm -lpthread -lstdc++ -Wl,-Map="$MAP"
 else
   # clang links a WASI command (crt1/_start) itself for wasm32-wasip1 + main();
   # no wasm-ld-only flags here. -lc++/-lc++abi resolve openh264's C++ runtime (it is
@@ -97,7 +98,9 @@ else
     $LIBAV_L $LIBAV_l \
     -L"$PREFIX/lib" $DEP_LIBS \
     -lc++ -lc++abi -lsetjmp \
-    $WASI_EMULATED_LIBS
+    $WASI_EMULATED_LIBS -Wl,-Map="$MAP"
 fi
+sh "$HERE/notices.sh" collect "$MAP" "$OUT"
+rm -f "$MAP"
 ls -la "$OUT"
 echo "engine linked → $OUT ($TARGET)"

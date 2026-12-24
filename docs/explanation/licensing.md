@@ -12,8 +12,8 @@ Media tooling licensing is where most projects get vague. ffmpeg-wasi keeps thre
 **deliberately distinct**, so you always know exactly what you're holding.
 
 !!! note "Not legal advice"
-    This explains the project's intent and structure. It is not legal advice; a formal
-    licence review precedes any tagged release.
+    This explains the project's intent and structure. It is not legal advice, and it
+    has had no formal review. If your use depends on the answer, take your own advice.
 
 ## Three licences, kept apart
 
@@ -78,8 +78,7 @@ Both variants can encode H.264: the **LGPL** variant via [openh264](https://gith
       (US 7,826,532) **expires 2027-11-29**; after that the standard is royalty-free in the U.S. and
       this caveat lapses. Other jurisdictions track a similar horizon.
 
-    This states the project's intent; it is not legal advice, and a formal review precedes any tagged
-    release. For the authoritative, maintained patent roster see Via LA's
+    This states the project's intent; it is not legal advice. For the authoritative, maintained patent roster see Via LA's
     [AVC/H.264 patent list](https://www.via-la.com/licensing-2/avc-h-264/) (the "Attachment 1" PDF,
     updated periodically) rather than any copy we could let go stale here.
 
@@ -117,10 +116,17 @@ the LGPL artifact, the MIT tooling, or your code. They simply coexist.
 
 ## Obligations we meet
 
-- **Per-asset labelling**: each artifact states its licence; the provenance manifest records
-  variant + licence.
-- **Corresponding source**: for every released binary, the source is the *pinned upstream
-  FFmpeg/x264/openh264* plus *this public repository* (our scripts + engine). Anyone can rebuild.
+- **Licence texts**: releases after `n9.1.0-1` carry `THIRD_PARTY_NOTICES.txt`. It lists the
+  libraries each engine contains, taken from what the linker put in that engine, with every
+  library's licence text and copyright notice. If you pass an engine on, pass this file on with
+  it. Earlier releases don't have it.
+- **Per-asset labelling**: the filename says which variant an engine is, and the provenance
+  manifest records its licence.
+- **Corresponding source**: the notices file names the upstream source and version of every
+  library in a release: FFmpeg, x264, x265, LAME, FriBidi and the rest. Those, plus *this public
+  repository* (our scripts, patches and engine) at the release's tag, are what each engine is
+  built from, so anyone can rebuild. We link to the upstream sources rather than keeping our own
+  copies.
 - **LGPL relink**: because the build is public and the FFmpeg version pinned, a user can
   relink the LGPL artifact against a modified `libav*`.
 

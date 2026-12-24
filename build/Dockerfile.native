@@ -24,6 +24,7 @@ RUN FFMPEG_VERSION="${FFMPEG_VERSION:-$(sh build/ffmpeg-version.sh)}" \
     VARIANT="$VARIANT" PROFILE="$PROFILE" sh build/libav.sh
 COPY build/ /work/build/
 COPY src/ /work/src/
+COPY LICENSE /work/
 RUN OUT=/dist/driver sh build/driver.sh
 
 # Export just the native driver binary.

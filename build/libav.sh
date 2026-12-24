@@ -17,6 +17,8 @@ require_tools git make nproc sed pkg-config "$CC"
 
 FFMPEG_REF="$(sh "$HERE_LIBAV/ffmpeg-ref.sh" "$FFMPEG_VERSION")"
 git clone https://github.com/FFmpeg/FFmpeg --depth=1 --branch "$FFMPEG_REF" "$FFMPEG_SRC"
+mkdir -p "$PREFIX/sources"
+echo "https://github.com/FFmpeg/FFmpeg $FFMPEG_REF" > "$PREFIX/sources/ffmpeg"
 cd "$FFMPEG_SRC"
 
 # FFmpeg's version.sh prefers this file to git describe, which would make the
