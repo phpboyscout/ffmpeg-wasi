@@ -330,6 +330,12 @@ sign:
     - build:native:gpl:intermediate
     - build:native:lgpl:full
     - build:native:gpl:full
+    # Without these a failing suite cannot stop a release: `needs` overrides
+    # stage order.
+    - job: test
+      artifacts: false
+    - job: memcheck
+      artifacts: false
   id_tokens:
     AWS_WEB_IDENTITY_TOKEN:
       # The IAM OIDC provider hardcodes client_id_list=["sts.amazonaws.com"];
