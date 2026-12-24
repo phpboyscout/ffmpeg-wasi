@@ -71,10 +71,18 @@ sha256sum ffmpeg-wasi-lgpl.wasm ffmpeg-wasi-lgpl.wasm.gz \
   provenance.json THIRD_PARTY_NOTICES.txt > checksums.txt
 
 # An engine missing from the notices would ship without its licence texts.
-awk '$2 ~ /^ffmpeg-wasi-/ && $2 !~ /[.]gz$/ {print $2}' checksums.txt | while read -r engine; do
-  grep -qF "$engine (" THIRD_PARTY_NOTICES.txt \
-    || { echo "sign-release: THIRD_PARTY_NOTICES.txt does not cover $engine" >&2; exit 1; }
-done
+checked=0
+while read -r _ asset; do
+  case "$asset" in
+    *.gz) continue ;;
+    ffmpeg-wasi-*) ;;
+    *) continue ;;
+  esac
+  grep -qF "$asset (" THIRD_PARTY_NOTICES.txt \
+    || { echo "sign-release: THIRD_PARTY_NOTICES.txt does not cover $asset" >&2; exit 1; }
+  checked=$((checked + 1))
+done < checksums.txt
+[ "$checked" -gt 0 ] || { echo "sign-release: checksums.txt names no engine" >&2; exit 1; }
 
 # 3. Mint the OpenPGP public key from KMS. Fixed name/email/created → deterministic
 #    fingerprint matching afmpeg's embedded key.
