@@ -115,6 +115,7 @@ check [codecs](codecs.md), [filters](filters.md) and
 | `process: no decoder for input N stream K` | `1` | the input's codec is not enabled in this build |
 | `process: no decoder for subtitle stream` | `1` | the subtitle codec is not enabled |
 | `process: unknown input format <name>` | `1` | `inputs[].format` names a demuxer this build does not carry |
+| `playlist files are not accepted as inputs; use inputs[].concat` | `1` | the input, or a `concat` segment, is an `ffconcat` playlist, or `inputs[].format` is `"concat"`. `probe` exits `0` and reports it as `could not open input` |
 | `process: cannot resolve output format for <path>` | `1` | the muxer could not be guessed from the extension, or `outputs[].format` names one that is absent |
 | `process: this build carries these muxers: …` | `1` | always follows the line above, listing what **is** present. libavformat's own advice ("use a standard extension… or specify the format manually") is a dead end here: the build starts from `--disable-everything`, so a missing muxer cannot be named into existence ; pick another container or move up a [profile](variants.md) |
 | `process: bad filtergraph <s>` | `1` | libavfilter rejected the graph, most often a filter name that is not enabled |
