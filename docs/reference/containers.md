@@ -32,7 +32,8 @@ only the seven muxers above. Writing an `.ogg`, `.aac` or `.flac` file needs the
 profile.
 
 `concat` is the demuxer behind [`inputs[].concat`](job-spec.md#operations), a stream-copy join of
-like-codec files. It is present in every profile.
+like-codec files. It is present in every profile. It can't be reached any other way: an input that is
+an `ffconcat` playlist, or that sets `format` to `concat`, is refused.
 
 ## Intermediate (+ over lean)
 

@@ -4,11 +4,13 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include <libavformat/avformat.h>
 #include <libavformat/avio.h>
 #include <libavutil/error.h>
 #include <libavutil/mem.h>
+#include <libavutil/opt.h>
 
 // concat_quote_len is how many bytes escaping name into an ffconcat `file '...'`
 // argument will take. Inside single quotes ffconcat treats everything literally
@@ -53,8 +55,54 @@ int afio_bridge_socket_is_empty(void) {
     return sock && !*sock;
 }
 
+#define PLAYLIST_REFUSED \
+    "ffmpeg-wasi: playlist files are not accepted as inputs; use inputs[].concat\n"
+
+// refuse_playlist fails when pb holds a playlist that libavformat is about to
+// detect for s: inputs[].concat is the one way to join files.
+// It probes as libavformat will, which leaves pb rewound, and leaves any other
+// failure for libavformat to report.
+static int refuse_playlist(AVFormatContext *s, AVIOContext *pb) {
+    if (s->iformat) return 0; // chosen by the job, not by content
+
+    const AVInputFormat *found = NULL;
+    if (av_probe_input_buffer2(pb, &found, NULL, NULL, 0, s->format_probesize) < 0 ||
+        !found || strcmp(found->name, "concat") != 0) {
+        return 0;
+    }
+    fputs(PLAYLIST_REFUSED, stderr);
+    return AVERROR(EINVAL);
+}
+
+// default_io_open is libavformat's own, which it exposes only on a new context.
+static int (*default_io_open)(AVFormatContext *, AVIOContext **, const char *, int,
+                              AVDictionary **);
+
+// checked_io_open also covers the segments of a concat input, because the demuxer
+// hands its io_open down to each one (build/ffmpeg-concat-ioopen.patch).
+static int checked_io_open(AVFormatContext *s, AVIOContext **pb, const char *url,
+                           int flags, AVDictionary **options) {
+    int rc = default_io_open(s, pb, url, flags, options);
+    if (rc < 0) return rc;
+
+    rc = refuse_playlist(s, *pb);
+    if (rc < 0) {
+        s->io_close2(s, *pb);
+        *pb = NULL;
+    }
+    return rc;
+}
+
+static AVFormatContext *alloc_checked_input(void) {
+    AVFormatContext *ic = avformat_alloc_context();
+    if (!ic) return NULL;
+
+    default_io_open = ic->io_open;
+    ic->io_open = checked_io_open;
+    return ic;
+}
+
 #ifdef AFMPEG_NATIVE
-#include <string.h>
 #include <unistd.h>
 #include <sys/socket.h>
 #include <sys/time.h>
@@ -489,9 +537,14 @@ static int64_t pl_seek(void *o, int64_t off, int whence) {
 
 static int concat_io_open(AVFormatContext *s, AVIOContext **pb, const char *url,
                           int flags, AVDictionary **options) {
-    (void)s; (void)flags; (void)options;
+    (void)flags; (void)options;
     AVIOContext *c = afio_ipc_open(url, 0);
     if (!c) return AVERROR(EIO);
+    int rc = refuse_playlist(s, c);
+    if (rc < 0) {
+        (void)afio_ipc_close(&c);
+        return rc;
+    }
     *pb = c;
     return 0;
 }
@@ -563,6 +616,11 @@ static int afio_open_concat_ipc(AVFormatContext **out, const AVInputFormat *cf,
 
 int afio_open_input(AVFormatContext **out, const char *path,
                     const AVInputFormat *ifmt, AVDictionary **opts) {
+    if (ifmt && strcmp(ifmt->name, "concat") == 0) {
+        fputs(PLAYLIST_REFUSED, stderr);
+        return AVERROR(EINVAL);
+    }
+
 #ifdef AFMPEG_NATIVE
     // A demuxer that opens its own files gets the path, not a custom AVIO.
     //
@@ -588,11 +646,23 @@ int afio_open_input(AVFormatContext **out, const char *path,
         ic->pb = afio_ipc_open(path, 0);
         if (!ic->pb) { avformat_free_context(ic); return AVERROR(EIO); }
 
+        // The probe below has to use the caller's format_probesize.
+        int rc = av_opt_set_dict(ic, opts);
+        ic->iformat = ifmt;
+        if (rc >= 0) rc = refuse_playlist(ic, ic->pb);
+        if (rc < 0) {
+            (void)afio_ipc_close(&ic->pb);
+            avformat_free_context(ic);
+            return rc;
+        }
+
         ic->flags |= AVFMT_FLAG_CUSTOM_IO;
         *out = ic;
         return avformat_open_input(out, NULL, ifmt, opts);
     }
 #endif
+    *out = alloc_checked_input();
+    if (!*out) return AVERROR(ENOMEM);
     return avformat_open_input(out, path, ifmt, opts);
 }
 
@@ -632,6 +702,9 @@ int afio_open_concat(AVFormatContext **out, const char *const *segments, int n, 
         av_free(q);
     }
     fclose(lf);
+
+    *out = alloc_checked_input();
+    if (!*out) return AVERROR(ENOMEM);
 
     AVDictionary *opts = NULL;
     av_dict_set(&opts, "safe", "0", 0);
