@@ -13,6 +13,7 @@
 // graph is generated for input 0's streams) — the simple single-file case.
 
 #include <errno.h>
+#include <inttypes.h>
 #include <limits.h>
 #include <math.h>
 #include <stdio.h>
@@ -549,6 +550,27 @@ static int add_sync_filter(Ctx *c, enum AVMediaType type, AVRational rate, AVFil
     return avfilter_graph_create_filter(out, f, name, args, NULL, c->graph);
 }
 
+static int64_t out_cutoff_us(const Ctx *c, const Out *out);
+static int64_t job_seek_offset_us(const Ctx *c);
+
+// add_window_filter ends the chain feeding a windowed output, as fftools' -t does.
+// pull_sinks makes the exact cut, but it runs only once the graph has settled, and
+// a filter filling a jump in the input's timestamps may not settle. The second to
+// spare keeps this one out of the exact cut's way.
+static int add_window_filter(Ctx *c, const Out *out, enum AVMediaType type, AVFilterContext **f) {
+    int64_t cutoff = out_cutoff_us(c, out);
+    if (cutoff == INT64_MAX) return 0;
+
+    int64_t end = ts_add(ts_sub(cutoff, out->copy_ts ? job_seek_offset_us(c) : 0), AV_TIME_BASE);
+    char name[32], args[64];
+    snprintf(name, sizeof(name), "window%d", c->n_gout);
+    snprintf(args, sizeof(args), "end=%" PRId64 "us", FFMAX(end, 1));
+
+    const AVFilter *trim = avfilter_get_by_name(type == AVMEDIA_TYPE_VIDEO ? "trim" : "atrim");
+    if (!trim) return AVERROR_FILTER_NOT_FOUND;
+    return avfilter_graph_create_filter(f, trim, name, args, NULL, c->graph);
+}
+
 // add_buffersink wires a buffersink onto one graph output pad, routed to the
 // output file that maps it and constrained to a format that output's encoder
 // supports.
@@ -656,6 +678,13 @@ static int add_buffersink(Ctx *c, AVFilterInOut *pad) {
         if ((ret = add_sync_filter(c, type, out->frame_rate, &sync)) < 0) return ret;
         if ((ret = avfilter_link(tail, tail_pad, sync, 0)) < 0) return ret;
         tail = sync;
+        tail_pad = 0;
+    }
+    AVFilterContext *window = NULL;
+    if ((ret = add_window_filter(c, out, type, &window)) < 0) return ret;
+    if (window) {
+        if ((ret = avfilter_link(tail, tail_pad, window, 0)) < 0) return ret;
+        tail = window;
         tail_pad = 0;
     }
     ret = avfilter_link(tail, tail_pad, go->sink, 0);
