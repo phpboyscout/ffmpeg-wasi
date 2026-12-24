@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -164,6 +165,85 @@ func TestAPlaylistIsNotAnInput(t *testing.T) {
 							if strings.Contains(o, "clip.mkv") {
 								t.Errorf("%s: clip.mkv was opened", name)
 							}
+						}
+					}
+				}
+			})
+		}
+	}
+}
+
+// The subtitles filter opens its own file, so inputs[] checks do not reach it.
+func TestTheSubtitlesFilterOpensOnlySubtitleFormats(t *testing.T) {
+	t.Parallel()
+
+	for _, a := range artifacts(t) {
+		for _, lane := range playlistLanes(a) {
+			t.Run(a.String()+"/"+lane, func(t *testing.T) {
+				t.Parallel()
+
+				caps, err := engine.Query(context.Background(), a.Runner())
+				if err != nil {
+					t.Fatal(err)
+				}
+
+				if !slices.Contains(caps.Filters, "subtitles") {
+					t.Skipf("%s has no subtitles filter", a)
+				}
+
+				dir := t.TempDir()
+
+				ws, err := engine.NewWorkspace(dir, a)
+				if err != nil {
+					t.Fatal(err)
+				}
+
+				mp4Fixture(t, ws, a)
+
+				for name, body := range map[string]string{
+					"cues.srt":   subFixture,
+					"list.srt":   "ffconcat version 1.0\nfile cues.srt\n",
+					"tagged.srt": "ID3\x04\x00\x00\x00\x00\x00\x0a" + strings.Repeat("\x00", 10) + "ffconcat version 1.0\nfile cues.srt\n",
+				} {
+					if _, err := ws.Write(name, []byte(body)); err != nil {
+						t.Fatal(err)
+					}
+				}
+
+				carry := map[string]any{"op": "process", "version": 4,
+					"inputs": []any{map[string]any{"path": ws.Path("cues.srt")}},
+					"outputs": []any{map[string]any{
+						"path": ws.Path("cues.mkv"), "map": []any{"0:s"}, "subtitle_codec": "copy",
+					}}}
+				if res, _ := playlistJob(t, ws, a, dir, lane, carry); res.ExitCode != 0 {
+					t.Fatalf("putting the cues in Matroska: exit %d: %s", res.ExitCode, res.Stderr)
+				}
+
+				burn := func(name string) (engine.Result, []string) {
+					return playlistJob(t, ws, a, dir, lane, map[string]any{
+						"op": "process", "version": 4,
+						"inputs": []any{map[string]any{"path": ws.Path("clip.mkv")}},
+						"filter": "[0:v]subtitles=filename=" + ws.Path(name) + "[v]",
+						"outputs": []any{map[string]any{
+							"path": ws.Path("out.mkv"), "map": []any{"[v]"}, "video_codec": "mjpeg",
+						}}})
+				}
+
+				for _, name := range []string{"cues.srt", "cues.mkv"} {
+					if res, _ := burn(name); res.ExitCode != 0 {
+						t.Errorf("%s: exit %d: %s", name, res.ExitCode, res.Stderr)
+					}
+				}
+
+				for _, name := range []string{"list.srt", "tagged.srt"} {
+					res, opened := burn(name)
+					if res.ExitCode == 0 {
+						t.Errorf("%s: accepted", name)
+					}
+
+					for _, o := range opened {
+						if strings.Contains(o, "cues.srt") {
+							t.Errorf("%s: cues.srt was opened", name)
 						}
 					}
 				}

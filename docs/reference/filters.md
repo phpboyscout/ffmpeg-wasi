@@ -62,6 +62,8 @@ all in-tree, LGPL-clean, and needing no external library:
   `drawtext=fontfile=/font.ttf:…`; for `subtitles`/`ass`, point libass at a mounted directory
   (`subtitles=filename=sub.srt:fontsdir=/fonts:force_style='FontName=…'`). The libs
   (freetype/harfbuzz/libass) cross-compile via the meson toolchain of spec 0029.
+- **`subtitles` reads SubRip, ASS, WebVTT, Matroska, MP4/MOV and AVI files.** Anything else is
+  refused with `Unable to open <file>`, whatever its name says.
 
 ## Full (native)
 

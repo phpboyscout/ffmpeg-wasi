@@ -28,6 +28,10 @@ printf '%s\n' "$FFMPEG_VERSION" > FF_VERSION
 # protocol. A no-op for wasm (default io_open); see build/ffmpeg-concat-ioopen.patch.
 git apply "$HERE_LIBAV/ffmpeg-concat-ioopen.patch"
 
+# The subtitles filter opens its file inside libavfilter, where the engine's own
+# input checks do not reach. Limit it to the formats that carry text subtitles.
+git apply "$HERE_LIBAV/ffmpeg-subtitles-formats.patch"
+
 # Route the `file` URL protocol through the native IPC bridge (afmpeg spec 0043
 # D1). NATIVE ONLY: the wasm target confines by the process boundary, where all
 # four channels already funnel through the wazero mount, and the symbols this
