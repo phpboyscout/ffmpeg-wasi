@@ -1,5 +1,29 @@
 # Changelog
 
+## [n9.1.0-2](https://gitlab.com/phpboyscout/ffmpeg-wasi/-/releases/n9.1.0-2)
+
+[Compare to previous version](https://gitlab.com/phpboyscout/ffmpeg-wasi/-/compare/n9.1.0-1...n9.1.0-2)
+
+### Notes
+
+- Releases now carry THIRD_PARTY_NOTICES.txt, which lists the libraries each engine contains, with their licence texts and the source each was built from. If you pass an engine on, pass this file on with it.
+
+- An output with a `duration` or `end` now stops its filters shortly after that point, whatever the input's timestamps do.
+
+- The `subtitles` filter now reads only SubRip, ASS, WebVTT, Matroska, MP4/MOV and AVI files, and refuses anything else.
+
+- An `ffconcat` playlist file is no longer accepted as an input or as a `concat` segment, and `inputs[].format` no longer accepts `concat`. To join files, list them in `inputs[].concat`, which works as before.
+
+### Features
+
+- **release**: publish the licence texts of everything in the engines ([aa61910](https://gitlab.com/phpboyscout/ffmpeg-wasi/-/commit/aa6191004d7d488dc65645f8f704e35df00ed22d))
+
+### Bug Fixes
+
+- **process**: end a windowed output's filter chain at its window ([0e301ab](https://gitlab.com/phpboyscout/ffmpeg-wasi/-/commit/0e301abd54391432e296674bdf5aaae4e1da788b))
+- **filters**: limit the subtitles filter to subtitle formats ([45f0b54](https://gitlab.com/phpboyscout/ffmpeg-wasi/-/commit/45f0b540dcaee67cf54c9ab30d9baa3652ec76d9))
+- **process**: refuse playlist files as inputs ([55b6344](https://gitlab.com/phpboyscout/ffmpeg-wasi/-/commit/55b63447fcda363a603d3e524e099b6be996fb1e))
+
 ## [n9.1.0-1](https://gitlab.com/phpboyscout/ffmpeg-wasi/-/releases/n9.1.0-1)
 
 [Compare to previous version](https://gitlab.com/phpboyscout/ffmpeg-wasi/-/compare/n9.0.1-12...n9.1.0-1)
