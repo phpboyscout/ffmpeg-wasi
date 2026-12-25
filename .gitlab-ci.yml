@@ -179,7 +179,7 @@ ffmpeg-version:
 # to an already long pipeline for no benefit (0036 D8).
 test:
   stage: test
-  image: registry.gitlab.com/phpboyscout/images/go-tools:v0.7.0
+  image: registry.gitlab.com/phpboyscout/images/go-tools:v0.7.1
   rules: *engine-test-rules
   interruptible: true
   # The sandbox tests need Landlock to prove containment, and a GitLab SaaS
@@ -234,7 +234,7 @@ test:
 # memory errors on the paths that run anywhere.
 memcheck:
   stage: test
-  image: registry.gitlab.com/phpboyscout/images/go-tools:v0.7.0
+  image: registry.gitlab.com/phpboyscout/images/go-tools:v0.7.1
   extends: .engine-build-rules
   interruptible: true
   needs:
@@ -291,7 +291,7 @@ size-budget:
 # because silence would look the same as having found nothing.
 ffmpeg-release-watch:
   stage: renovate
-  image: registry.gitlab.com/phpboyscout/images/go-tools:v0.7.0
+  image: registry.gitlab.com/phpboyscout/images/go-tools:v0.7.1
   rules:
     - if: '$CI_PIPELINE_SOURCE == "schedule" && $FFMPEG_RELEASE_WATCH == "true"'
   # Two runs at once could each find no ticket and both raise one.
